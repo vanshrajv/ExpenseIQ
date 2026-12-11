@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ExpenseIQ{% endblock %}</title>
+<script>
+  (function () {
+    var theme = localStorage.getItem("expenseiq-theme");
+    if (["dark", "light", "midnight"].indexOf(theme) === -1) theme = "dark";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet"><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head>
+<body>
+{% if current_user.is_authenticated %}
+<nav class="navbar navbar-expand-lg navbar-dark"><div class="container">
+<a class="navbar-brand fw-bold" href="{{ url_for('dashboard') }}">ExpenseIQ</a>
+<div class="navlinks"><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('transactions') }}">Transactions</a><a href="{{ url_for('analytics') }}">Analytics</a><a href="{{ url_for('predictions') }}">AI Insights</a><a href="{{ url_for('budgets') }}">Budgets</a><label class="theme-picker" aria-label="Theme"><span>Theme</span><select id="theme-select" class="form-select form-select-sm"><option value="dark">Dark Purple</option><option value="light">Light</option><option value="midnight">Midnight</option></select></label><a href="{{ url_for('logout') }}">Logout</a></div>
+</div></nav>{% endif %}
+<main class="container py-4">
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+</main><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    var select = document.getElementById("theme-select");
+    if (!select) return;
+    var theme = document.documentElement.dataset.theme || "dark";
+    select.value = theme;
+    select.addEventListener("change", function () {
+      document.documentElement.dataset.theme = select.value;
+      localStorage.setItem("expenseiq-theme", select.value);
+    });
+  })();
+
+  (function () {
+    var targets = document.querySelectorAll(
+      "main.container > h1, main.container > .d-flex, main.container .panel, main.container .stat, main.container .alert"
+    );
+    if (!targets.length) return;
+
+    targets.forEach(function (target, index) {
+      target.classList.add("reveal");
+      if (index % 3 === 1) target.classList.add("reveal-delay-1");
+      if (index % 3 === 2) target.classList.add("reveal-delay-2");
+    });
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .08 });
+      targets.forEach(function (target) { observer.observe(target); });
+    } else {
+      targets.forEach(function (target) { target.classList.add("is-visible"); });
+    }
+  })();
+</script>
+{% block scripts %}{% endblock %}
+</body></html>

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Analytics | ExpenseIQ{% endblock %}{% block content %}
+<h1 class="mb-4">Expense Analytics</h1><div class="panel mb-3"><h5>Category-wise expenses</h5><canvas id="catChart"></canvas></div><div class="panel"><h5>Monthly expenses</h5><canvas id="monthChart"></canvas></div>{% endblock %}
+{% block scripts %}<script>
+new Chart(document.getElementById('catChart'),{type:'doughnut',data:{labels:{{ categories.keys()|list|tojson }},datasets:[{data:{{ categories.values()|list|tojson }} }]},options:{plugins:{legend:{labels:{color:'#eee'}}}}});
+new Chart(document.getElementById('monthChart'),{type:'bar',data:{labels:{{ months.keys()|list|tojson }},datasets:[{label:'Expenses (₹)',data:{{ months.values()|list|tojson }} }]},options:{scales:{x:{ticks:{color:'#eee'}},y:{ticks:{color:'#eee'}}}}});
+</script>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends 'base.html' %}{% block title %}AI Insights | ExpenseIQ{% endblock %}{% block content %}
+<h1 class="mb-4">AI Expense Insights</h1><div class="panel mb-3"><h5>Next-month expense forecast</h5>{% if forecast.value is not none %}<h2 class="accent">₹{{ '%.2f'|format(forecast.value) }}</h2>{% endif %}<p class="muted">{{ forecast.message }}</p></div>
+<div class="panel"><h5>Potentially unusual transactions</h5><p class="muted">These are statistical alerts, not proof of fraud.</p>{% for t in anomalies %}<p>{{ t.date }} — {{ t.title }} — ₹{{ '%.2f'|format(t.amount) }} ({{ t.category }})</p>{% else %}<p>No unusual transactions identified, or add at least five expenses.</p>{% endfor %}</div>{% endblock %}
